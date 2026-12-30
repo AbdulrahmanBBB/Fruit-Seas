@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">Fruit Seas</string>
+    <string name="sign_in_with_google">Sign In with Server Account (Google)</string>
+    <string name="play_without_sign_in">Guest Play (This Device Only)</string>
+    <string name="label_guest_saved">Device-Only Save • Not on Server</string>
+    <string name="action_back_to_sign_in">Exit Device Mode</string>
+    <string name="title_tagline">Sail the Seas. Eat Elemental Fruits. Master the Blade.</string>
+    <string name="tab_world">World</string>
+    <string name="tab_fruits">Fruits</string>
+    <string name="tab_stats">Stats</string>
+    <string name="tab_map">Islands</string>
+    <string name="tab_crew">Profile</string>
+    <string name="action_roll_fruit">Roll Random Fruit</string>
+    <string name="action_accept_quest">Accept Quest</string>
+    <string name="action_abandon_quest">Abandon</string>
+    <string name="action_sign_out">Sign Out</string>
+    <string name="action_sail_here">Sail Here</string>
+    <string name="action_equip">Equip</string>
+    <string name="label_beli">Beli</string>
+    <string name="label_bounty">Bounty</string>
+    <string name="label_level">LV</string>
+    <string name="label_mastery">Mastery</string>
+    <string name="label_stat_points">Points</string>
+    <string name="label_cloud_saved">Server Account • Saved in Cloud</string>
+    <string name="cd_title_hero">Fruit Seas ocean archipelago artwork</string>
+    <string name="cd_fruit_shrine">Sea Fruit dealer shrine pedestal</string>
+    <string name="cd_captain_crest">Pirate captain compass crest</string>
+    <string name="cd_sea_map">Archipelago sea chart map</string>
+</resources>

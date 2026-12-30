@@ -1,0 +1,235 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Persistent pirate or marine progression record including stats, currency, inventory, mastery, equipped loadout, and quest state.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID owning this save file."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player captain name (1-40 chars)."
+        },
+        "faction": {
+          "type": "string",
+          "enum": ["PIRATE", "MARINE"],
+          "description": "Chosen sea faction."
+        },
+        "level": {
+          "type": "integer",
+          "description": "Current player level (1-2550)."
+        },
+        "xp": {
+          "type": "integer",
+          "description": "Current XP toward next level."
+        },
+        "beli": {
+          "type": "integer",
+          "description": "In-game currency earned from quests, enemies, and chests."
+        },
+        "bounty": {
+          "type": "integer",
+          "description": "Pirate bounty or Marine honor rating."
+        },
+        "statPoints": {
+          "type": "integer",
+          "description": "Unspent attribute upgrade points."
+        },
+        "meleeStat": {
+          "type": "integer",
+          "description": "Melee & Energy attribute level."
+        },
+        "defenseStat": {
+          "type": "integer",
+          "description": "Defense & Max Health attribute level."
+        },
+        "swordStat": {
+          "type": "integer",
+          "description": "Sword damage attribute level."
+        },
+        "fruitStat": {
+          "type": "integer",
+          "description": "Sea Fruit elemental power attribute level."
+        },
+        "equippedFruitId": {
+          "type": "string",
+          "description": "Currently eaten Sea Fruit ID, or empty string if none."
+        },
+        "equippedSwordId": {
+          "type": "string",
+          "description": "Currently equipped sword ID."
+        },
+        "activeFightingStyle": {
+          "type": "string",
+          "description": "Currently selected melee fighting style ID."
+        },
+        "ownedFruitIds": {
+          "type": "array",
+          "description": "Stored Sea Fruit IDs in inventory (max 50)."
+        },
+        "ownedSwordIds": {
+          "type": "array",
+          "description": "Unlocked sword IDs in inventory (max 20)."
+        },
+        "fruitMastery": {
+          "type": "object",
+          "description": "Map of fruit ID to mastery XP level."
+        },
+        "swordMastery": {
+          "type": "object",
+          "description": "Map of sword ID to mastery XP level."
+        },
+        "currentIslandId": {
+          "type": "string",
+          "description": "ID of the island where the player is docked."
+        },
+        "activeQuestId": {
+          "type": "string",
+          "description": "Active quest ID or empty string if none."
+        },
+        "activeQuestProgress": {
+          "type": "integer",
+          "description": "Enemies defeated for the active quest."
+        },
+        "enemiesDefeated": {
+          "type": "integer",
+          "description": "Lifetime enemies defeated."
+        },
+        "bossesDefeated": {
+          "type": "integer",
+          "description": "Lifetime bosses defeated."
+        },
+        "fragments": {
+          "type": "integer",
+          "description": "Fragments earned from raids and bosses for fruit awakenings."
+        },
+        "shards": {
+          "type": "integer",
+          "description": "Shards earned for fruit shard upgrades."
+        },
+        "auraStage": {
+          "type": "integer",
+          "description": "Haki/Aura enhancement stage (0-5)."
+        },
+        "auraXp": {
+          "type": "integer",
+          "description": "Accumulated Aura training XP."
+        },
+        "instinctXp": {
+          "type": "integer",
+          "description": "Accumulated Instinct dodge training XP."
+        },
+        "race": {
+          "type": "string",
+          "enum": ["HUMAN", "SHARK", "MINK", "ANGEL", "CYBORG", "GHOUL"],
+          "description": "Equipped player race."
+        },
+        "awakenedFruitIds": {
+          "type": "array",
+          "description": "List of awakened Sea Fruit IDs (max 50)."
+        },
+        "fruitShardUpgrades": {
+          "type": "object",
+          "description": "Map of fruit ID to shard upgrade tier."
+        },
+        "venomForm": {
+          "type": "integer",
+          "description": "Selected Venom transformation form (0 = Hydra, 1 = Crawler)."
+        },
+        "equippedGunId": {
+          "type": "string",
+          "description": "Currently equipped gun ID."
+        },
+        "ownedGunIds": {
+          "type": "array",
+          "description": "Unlocked gun IDs in inventory (max 20)."
+        },
+        "gunMastery": {
+          "type": "object",
+          "description": "Map of gun ID to mastery level."
+        },
+        "ownedStyleIds": {
+          "type": "array",
+          "description": "Unlocked fighting style IDs (max 20)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of account creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last save (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "faction",
+        "level",
+        "xp",
+        "beli",
+        "bounty",
+        "statPoints",
+        "meleeStat",
+        "defenseStat",
+        "swordStat",
+        "fruitStat",
+        "equippedFruitId",
+        "equippedSwordId",
+        "activeFightingStyle",
+        "ownedFruitIds",
+        "ownedSwordIds",
+        "fruitMastery",
+        "swordMastery",
+        "currentIslandId",
+        "activeQuestId",
+        "activeQuestProgress",
+        "enemiesDefeated",
+        "bossesDefeated",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FruitRollRecord": {
+      "title": "FruitRollRecord",
+      "description": "History entry for a random Sea Fruit Dealer roll.",
+      "type": "object",
+      "properties": {
+        "fruitId": {
+          "type": "string",
+          "description": "ID of the rolled Sea Fruit."
+        },
+        "rarity": {
+          "type": "string",
+          "enum": ["COMMON", "UNCOMMON", "RARE", "LEGENDARY", "MYTHICAL"],
+          "description": "Rarity tier of the rolled Sea Fruit."
+        },
+        "costBeli": {
+          "type": "integer",
+          "description": "Beli spent for this roll."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of roll (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["fruitId", "rarity", "costBeli", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/players/{userId}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "Per-user saved pirate profile, stats, inventory, mastery, and quest state."
+    },
+    "/players/{userId}/rolls/{rollId}": {
+      "schema": { "$ref": "#/entities/FruitRollRecord" },
+      "description": "Per-user Sea Fruit Dealer roll history."
+    }
+  }
+}

@@ -1,0 +1,152 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny all access by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidPlayerProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40 &&
+        data.faction in ['PIRATE', 'MARINE'] &&
+        data.level is int && data.level >= 1 && data.level <= 3000 &&
+        data.xp is int && data.xp >= 0 && data.xp <= 100000000 &&
+        data.beli is int && data.beli >= 0 && data.beli <= 999999999 &&
+        data.bounty is int && data.bounty >= 0 && data.bounty <= 999999999 &&
+        data.statPoints is int && data.statPoints >= 0 && data.statPoints <= 10000 &&
+        data.meleeStat is int && data.meleeStat >= 1 && data.meleeStat <= 3000 &&
+        data.defenseStat is int && data.defenseStat >= 1 && data.defenseStat <= 3000 &&
+        data.swordStat is int && data.swordStat >= 1 && data.swordStat <= 3000 &&
+        data.fruitStat is int && data.fruitStat >= 1 && data.fruitStat <= 3000 &&
+        data.equippedFruitId is string && data.equippedFruitId.size() <= 40 &&
+        data.equippedSwordId is string && data.equippedSwordId.size() >= 1 && data.equippedSwordId.size() <= 40 &&
+        data.activeFightingStyle is string && data.activeFightingStyle.size() >= 1 && data.activeFightingStyle.size() <= 40 &&
+        data.ownedFruitIds is list && data.ownedFruitIds.size() <= 50 &&
+          (data.ownedFruitIds.size() == 0 || data.ownedFruitIds[0] is string) &&
+        data.ownedSwordIds is list && data.ownedSwordIds.size() <= 20 &&
+          (data.ownedSwordIds.size() == 0 || data.ownedSwordIds[0] is string) &&
+        data.fruitMastery is map && data.fruitMastery.size() <= 50 &&
+        data.swordMastery is map && data.swordMastery.size() <= 30 &&
+        data.currentIslandId is string && data.currentIslandId.size() >= 1 && data.currentIslandId.size() <= 40 &&
+        data.activeQuestId is string && data.activeQuestId.size() <= 40 &&
+        data.activeQuestProgress is int && data.activeQuestProgress >= 0 && data.activeQuestProgress <= 100 &&
+        data.enemiesDefeated is int && data.enemiesDefeated >= 0 && data.enemiesDefeated <= 1000000 &&
+        data.bossesDefeated is int && data.bossesDefeated >= 0 && data.bossesDefeated <= 100000 &&
+        (!('fragments' in data) || (data.fragments is int && data.fragments >= 0 && data.fragments <= 999999999)) &&
+        (!('shards' in data) || (data.shards is int && data.shards >= 0 && data.shards <= 999999999)) &&
+        (!('auraStage' in data) || (data.auraStage is int && data.auraStage >= 0 && data.auraStage <= 5)) &&
+        (!('auraXp' in data) || (data.auraXp is int && data.auraXp >= 0 && data.auraXp <= 1000000)) &&
+        (!('instinctXp' in data) || (data.instinctXp is int && data.instinctXp >= 0 && data.instinctXp <= 1000000)) &&
+        (!('race' in data) || (data.race in ['HUMAN', 'SHARK', 'MINK', 'ANGEL', 'CYBORG', 'GHOUL'])) &&
+        (!('awakenedFruitIds' in data) || (data.awakenedFruitIds is list && data.awakenedFruitIds.size() <= 50 &&
+          (data.awakenedFruitIds.size() == 0 || data.awakenedFruitIds[0] is string))) &&
+        (!('fruitShardUpgrades' in data) || (data.fruitShardUpgrades is map && data.fruitShardUpgrades.size() <= 50)) &&
+        (!('venomForm' in data) || (data.venomForm is int && data.venomForm >= 0 && data.venomForm <= 1)) &&
+        (!('equippedGunId' in data) || (data.equippedGunId is string && data.equippedGunId.size() >= 1 && data.equippedGunId.size() <= 40)) &&
+        (!('ownedGunIds' in data) || (data.ownedGunIds is list && data.ownedGunIds.size() <= 20 &&
+          (data.ownedGunIds.size() == 0 || data.ownedGunIds[0] is string))) &&
+        (!('gunMastery' in data) || (data.gunMastery is map && data.gunMastery.size() <= 20)) &&
+        (!('ownedStyleIds' in data) || (data.ownedStyleIds is list && data.ownedStyleIds.size() <= 20 &&
+          (data.ownedStyleIds.size() == 0 || data.ownedStyleIds[0] is string)));
+    }
+
+    function isValidFruitRollRecord(data) {
+      return data.fruitId is string && data.fruitId.size() >= 1 && data.fruitId.size() <= 40 &&
+        data.rarity in ['COMMON', 'UNCOMMON', 'RARE', 'LEGENDARY', 'MYTHICAL'] &&
+        data.costBeli is int && data.costBeli >= 0 && data.costBeli <= 10000000;
+    }
+
+    match /players/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll([
+          'userId', 'displayName', 'faction', 'level', 'xp', 'beli', 'bounty',
+          'statPoints', 'meleeStat', 'defenseStat', 'swordStat', 'fruitStat',
+          'equippedFruitId', 'equippedSwordId', 'activeFightingStyle',
+          'ownedFruitIds', 'ownedSwordIds', 'fruitMastery', 'swordMastery',
+          'currentIslandId', 'activeQuestId', 'activeQuestProgress',
+          'enemiesDefeated', 'bossesDefeated', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'displayName', 'faction', 'level', 'xp', 'beli', 'bounty',
+          'statPoints', 'meleeStat', 'defenseStat', 'swordStat', 'fruitStat',
+          'equippedFruitId', 'equippedSwordId', 'activeFightingStyle',
+          'ownedFruitIds', 'ownedSwordIds', 'fruitMastery', 'swordMastery',
+          'currentIslandId', 'activeQuestId', 'activeQuestProgress',
+          'enemiesDefeated', 'bossesDefeated',
+          'fragments', 'shards', 'auraStage', 'auraXp', 'instinctXp', 'race',
+          'awakenedFruitIds', 'fruitShardUpgrades', 'venomForm',
+          'equippedGunId', 'ownedGunIds', 'gunMastery', 'ownedStyleIds',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        isValidPlayerProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidPlayerProfile(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'faction', 'level', 'xp', 'beli', 'bounty',
+          'statPoints', 'meleeStat', 'defenseStat', 'swordStat', 'fruitStat',
+          'equippedFruitId', 'equippedSwordId', 'activeFightingStyle',
+          'ownedFruitIds', 'ownedSwordIds', 'fruitMastery', 'swordMastery',
+          'currentIslandId', 'activeQuestId', 'activeQuestProgress',
+          'enemiesDefeated', 'bossesDefeated',
+          'fragments', 'shards', 'auraStage', 'auraXp', 'instinctXp', 'race',
+          'awakenedFruitIds', 'fruitShardUpgrades', 'venomForm',
+          'equippedGunId', 'ownedGunIds', 'gunMastery', 'ownedStyleIds',
+          'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /rolls/{rollId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(rollId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(rollId) &&
+          incoming().keys().hasAll(['fruitId', 'rarity', 'costBeli', 'createdAt']) &&
+          incoming().keys().hasOnly(['fruitId', 'rarity', 'costBeli', 'createdAt']) &&
+          incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+          isValidFruitRollRecord(incoming());
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(rollId);
+      }
+    }
+  }
+}
